@@ -19,6 +19,8 @@ impl Telegram {
         })
     }
 
+    // Used by integration tests to point at a mock server.
+    #[allow(dead_code)]
     pub fn with_api_base(mut self, base: String) -> Self {
         self.api_base = base;
         self
