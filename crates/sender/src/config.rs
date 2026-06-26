@@ -32,6 +32,15 @@ pub struct Routing {
     pub map: HashMap<String, String>,
 }
 
+impl Routing {
+    pub fn resolve(&self, recipient: &str) -> &str {
+        self.map
+            .get(recipient)
+            .map(String::as_str)
+            .unwrap_or(self.default_chat_id.as_str())
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct AudioSettings {
     #[serde(default = "default_ffmpeg")]
@@ -73,6 +82,12 @@ mod tests {
         f
     }
 
+    fn routing() -> Routing {
+        let mut map = HashMap::new();
+        map.insert("ext1001@localhost".to_string(), "-100one".to_string());
+        Routing { default_chat_id: "-100default".into(), map }
+    }
+
     #[test]
     fn loads_routing_and_defaults() {
         let _guard = ENV_LOCK.lock().unwrap();
@@ -103,5 +118,15 @@ default_chat_id = "-100default"
         assert_eq!(cfg.telegram.routing.map.get("ext1001@localhost").unwrap(), "-100one");
         // default_chat_id must NOT leak into the flattened map
         assert!(!cfg.telegram.routing.map.contains_key("default_chat_id"));
+    }
+
+    #[test]
+    fn resolve_mapped_recipient() {
+        assert_eq!(routing().resolve("ext1001@localhost"), "-100one");
+    }
+
+    #[test]
+    fn resolve_unmapped_falls_back_to_default() {
+        assert_eq!(routing().resolve("ext9999@localhost"), "-100default");
     }
 }
