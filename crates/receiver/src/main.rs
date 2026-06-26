@@ -18,8 +18,7 @@ struct Cli {
 fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .with_writer(std::io::stderr)
         .init();
@@ -66,9 +65,15 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn drain_spool(http: &reqwest::blocking::Client, cfg: &config::ReceiverConfig, dir: &std::path::Path) {
+fn drain_spool(
+    http: &reqwest::blocking::Client,
+    cfg: &config::ReceiverConfig,
+    dir: &std::path::Path,
+) {
     for path in spool::list(dir) {
-        let Ok(bytes) = std::fs::read(&path) else { continue };
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
         let Ok(payload) = serde_json::from_slice::<common::Payload>(&bytes) else {
             tracing::warn!(path = %path.display(), "removing unreadable spool file");
             let _ = spool::remove(&path);

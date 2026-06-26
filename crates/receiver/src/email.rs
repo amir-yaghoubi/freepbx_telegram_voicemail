@@ -34,13 +34,22 @@ pub fn parse_email(raw: &[u8]) -> anyhow::Result<Payload> {
             .unwrap_or(false);
         if is_audio || is_wav {
             let b64 = base64::engine::general_purpose::STANDARD.encode(att.contents());
-            Some(AudioAttachment { format: "wav".into(), data_b64: b64 })
+            Some(AudioAttachment {
+                format: "wav".into(),
+                data_b64: b64,
+            })
         } else {
             None
         }
     });
 
-    Ok(Payload { routing_key, subject, text, datetime, audio })
+    Ok(Payload {
+        routing_key,
+        subject,
+        text,
+        datetime,
+        audio,
+    })
 }
 
 #[cfg(test)]

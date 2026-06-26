@@ -17,7 +17,9 @@ pub struct AppState {
 }
 
 pub fn router(state: Arc<AppState>) -> Router {
-    Router::new().route("/ingest", post(ingest)).with_state(state)
+    Router::new()
+        .route("/ingest", post(ingest))
+        .with_state(state)
 }
 
 fn authorized(headers: &HeaderMap, token: &str) -> bool {
@@ -56,10 +58,16 @@ async fn ingest(
         };
         let result = match audio::prepare(&state.ffmpeg_path, &wav) {
             audio::PreparedAudio::Voice(ogg) => {
-                state.telegram.send_voice(&chat_id, ogg, &payload.subject).await
+                state
+                    .telegram
+                    .send_voice(&chat_id, ogg, &payload.subject)
+                    .await
             }
             audio::PreparedAudio::Audio(wav) => {
-                state.telegram.send_audio(&chat_id, wav, &payload.subject).await
+                state
+                    .telegram
+                    .send_audio(&chat_id, wav, &payload.subject)
+                    .await
             }
         };
         if let Err(e) = result {

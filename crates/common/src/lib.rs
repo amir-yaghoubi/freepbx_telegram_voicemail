@@ -30,7 +30,10 @@ mod tests {
             audio: None,
         };
         let json = serde_json::to_string(&p).unwrap();
-        assert!(!json.contains("audio"), "audio field must be omitted when None");
+        assert!(
+            !json.contains("audio"),
+            "audio field must be omitted when None"
+        );
         let back: Payload = serde_json::from_str(&json).unwrap();
         assert_eq!(p, back);
     }
@@ -42,7 +45,10 @@ mod tests {
             subject: "New voicemail".into(),
             text: "body".into(),
             datetime: "2026-06-26T11:39:00Z".into(),
-            audio: Some(AudioAttachment { format: "wav".into(), data_b64: "QUJD".into() }),
+            audio: Some(AudioAttachment {
+                format: "wav".into(),
+                data_b64: "QUJD".into(),
+            }),
         };
         let json = serde_json::to_string(&p).unwrap();
         let back: Payload = serde_json::from_str(&json).unwrap();

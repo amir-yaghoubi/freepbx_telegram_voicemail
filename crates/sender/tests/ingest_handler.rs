@@ -9,10 +9,10 @@ use tower::ServiceExt;
 mod audio;
 #[path = "../src/config.rs"]
 mod config;
-#[path = "../src/telegram.rs"]
-mod telegram;
 #[path = "../src/server.rs"]
 mod server;
+#[path = "../src/telegram.rs"]
+mod telegram;
 
 fn state(api_base: String) -> Arc<server::AppState> {
     let mut map = HashMap::new();
@@ -22,14 +22,20 @@ fn state(api_base: String) -> Arc<server::AppState> {
         .with_api_base(api_base);
     Arc::new(server::AppState {
         token: "secret".into(),
-        routing: config::Routing { default_chat_id: "-100default".into(), map },
+        routing: config::Routing {
+            default_chat_id: "-100default".into(),
+            map,
+        },
         ffmpeg_path: "ffmpeg".into(),
         telegram: Arc::new(tg),
     })
 }
 
 fn post_json(token: Option<&str>, body: &str) -> Request<Body> {
-    let mut b = Request::builder().method("POST").uri("/ingest").header("content-type", "application/json");
+    let mut b = Request::builder()
+        .method("POST")
+        .uri("/ingest")
+        .header("content-type", "application/json");
     if let Some(t) = token {
         b = b.header("authorization", format!("Bearer {t}"));
     }
@@ -40,7 +46,10 @@ fn post_json(token: Option<&str>, body: &str) -> Request<Body> {
 async fn rejects_missing_token() {
     let app = server::router(state("http://127.0.0.1:1".into()));
     let resp = app
-        .oneshot(post_json(None, r#"{"routing_key":"x","subject":"s","text":"t","datetime":"d"}"#))
+        .oneshot(post_json(
+            None,
+            r#"{"routing_key":"x","subject":"s","text":"t","datetime":"d"}"#,
+        ))
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);

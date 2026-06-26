@@ -10,6 +10,9 @@ pub struct SenderConfig {
     pub audio: AudioSettings,
 }
 
+// bind/tls_cert/tls_key are used in main.rs; integration tests pull this module
+// via #[path] and only exercise `token`, so they appear unused in that context.
+#[allow(dead_code)]
 #[derive(Debug, Deserialize)]
 pub struct ServerSettings {
     pub bind: String,
@@ -49,7 +52,9 @@ pub struct AudioSettings {
 
 impl Default for AudioSettings {
     fn default() -> Self {
-        Self { ffmpeg_path: default_ffmpeg() }
+        Self {
+            ffmpeg_path: default_ffmpeg(),
+        }
     }
 }
 
@@ -85,7 +90,10 @@ mod tests {
     fn routing() -> Routing {
         let mut map = HashMap::new();
         map.insert("ext1001@localhost".to_string(), "-100one".to_string());
-        Routing { default_chat_id: "-100default".into(), map }
+        Routing {
+            default_chat_id: "-100default".into(),
+            map,
+        }
     }
 
     #[test]
@@ -113,9 +121,15 @@ default_chat_id = "-100default"
         );
         let cfg = load(f.path()).unwrap();
         assert_eq!(cfg.audio.ffmpeg_path, "ffmpeg"); // default applied
-        assert_eq!(cfg.telegram.proxy.as_deref(), Some("socks5://127.0.0.1:1080"));
+        assert_eq!(
+            cfg.telegram.proxy.as_deref(),
+            Some("socks5://127.0.0.1:1080")
+        );
         assert_eq!(cfg.telegram.routing.default_chat_id, "-100default");
-        assert_eq!(cfg.telegram.routing.map.get("ext1001@localhost").unwrap(), "-100one");
+        assert_eq!(
+            cfg.telegram.routing.map.get("ext1001@localhost").unwrap(),
+            "-100one"
+        );
         // default_chat_id must NOT leak into the flattened map
         assert!(!cfg.telegram.routing.map.contains_key("default_chat_id"));
     }

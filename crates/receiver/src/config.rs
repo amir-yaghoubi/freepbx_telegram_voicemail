@@ -65,8 +65,11 @@ spool_dir = "/var/spool/freepbx-tg"
         let cfg = load(f.path()).unwrap();
         assert_eq!(cfg.sender.url, "https://s.example.com:8443/ingest");
         assert_eq!(cfg.sender.token, "secret");
-        assert_eq!(cfg.sender.tls_ca_cert, Some("/etc/freepbx-tg/ca.pem".to_string()));
-        assert_eq!(cfg.sender.tls_insecure, false);
+        assert_eq!(
+            cfg.sender.tls_ca_cert,
+            Some("/etc/freepbx-tg/ca.pem".to_string())
+        );
+        assert!(!cfg.sender.tls_insecure);
         assert_eq!(cfg.retry.attempts, 3);
     }
 

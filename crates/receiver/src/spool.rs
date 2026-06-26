@@ -31,7 +31,9 @@ pub fn remove(path: &Path) -> std::io::Result<()> {
 
 fn rand_suffix() -> u64 {
     use std::hash::{BuildHasher, Hasher};
-    std::collections::hash_map::RandomState::new().build_hasher().finish()
+    std::collections::hash_map::RandomState::new()
+        .build_hasher()
+        .finish()
 }
 
 #[cfg(test)]
@@ -56,8 +58,7 @@ mod tests {
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0], p);
 
-        let loaded: Payload =
-            serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+        let loaded: Payload = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
         assert_eq!(loaded, sample());
 
         remove(&p).unwrap();
