@@ -8,7 +8,7 @@ pub fn build(s: &SenderSettings) -> anyhow::Result<Client> {
     if let Some(path) = &s.tls_ca_cert {
         let pem = std::fs::read(path)?;
         let cert = reqwest::Certificate::from_pem(&pem)?;
-        b = b.add_root_certificate(cert);
+        b = b.add_root_certificate(cert).tls_built_in_root_certs(false);
     }
     if s.tls_insecure {
         b = b.danger_accept_invalid_certs(true);
