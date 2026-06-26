@@ -1,0 +1,18 @@
+From: voicemail@pbx.local
+To: ext1001@localhost
+Subject: New voicemail from 5551234
+Date: Fri, 26 Jun 2026 11:39:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUND"
+
+--BOUND
+Content-Type: text/plain
+
+You have a new voicemail.
+--BOUND
+Content-Type: audio/x-wav; name="msg.wav"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="msg.wav"
+
+UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=
+--BOUND--
