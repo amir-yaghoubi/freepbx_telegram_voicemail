@@ -1,8 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/common", "crates/receiver"]
-# TODO(task-7): uncomment when sender crate is created
-# members = ["crates/common", "crates/receiver", "crates/sender"]
+members = ["crates/common", "crates/receiver", "crates/sender"]
 
 [workspace.package]
 edition = "2021"
