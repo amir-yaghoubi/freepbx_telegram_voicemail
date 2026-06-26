@@ -1,0 +1,7 @@
+[Unit]
+Description=FreePBX Telegram bridge - drain spooled payloads
+
+[Service]
+Type=oneshot
+# Feed /dev/null so the receiver drains spool then exits without new mail
+ExecStart=/bin/sh -c '/usr/local/bin/freepbx-tg-receiver --config /etc/freepbx-tg/receiver.toml < /dev/null'

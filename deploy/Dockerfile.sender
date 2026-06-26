@@ -1,0 +1,11 @@
+FROM rust:1-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN cargo build --release -p sender
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/freepbx-tg-sender /usr/local/bin/freepbx-tg-sender
+EXPOSE 8443
+ENTRYPOINT ["/usr/local/bin/freepbx-tg-sender", "--config", "/etc/freepbx-tg/sender.toml"]

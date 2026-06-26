@@ -1,0 +1,10 @@
+[sender]
+url = "https://sender.example.com:8443/ingest"
+token = "CHANGE-ME-shared-secret"
+tls_ca_cert = "/etc/freepbx-tg/sender-ca.pem"
+tls_insecure = false
+
+[retry]
+attempts = 3
+backoff_ms = 500
+spool_dir = "/var/spool/freepbx-tg"

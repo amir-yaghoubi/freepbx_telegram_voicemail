@@ -1,0 +1,15 @@
+[Unit]
+Description=FreePBX Telegram bridge - sender
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/freepbx-tg-sender --config /etc/freepbx-tg/sender.toml
+Restart=on-failure
+RestartSec=5
+DynamicUser=yes
+StateDirectory=freepbx-tg
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodically drain FreePBX Telegram spool
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
