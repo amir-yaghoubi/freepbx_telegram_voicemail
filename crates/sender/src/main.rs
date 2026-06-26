@@ -1,5 +1,6 @@
 mod audio;
 mod config;
+mod server;
 mod telegram;
 
 fn main() {
