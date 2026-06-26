@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  binaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools cmake clang
+      - run: cargo build --release --target x86_64-unknown-linux-musl -p receiver -p sender
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp target/x86_64-unknown-linux-musl/release/freepbx-tg-receiver dist/
+          cp target/x86_64-unknown-linux-musl/release/freepbx-tg-sender dist/
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+
+  docker-sender:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile.sender
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/freepbx-tg-sender:latest
+            ghcr.io/${{ github.repository_owner }}/freepbx-tg-sender:${{ github.ref_name }}

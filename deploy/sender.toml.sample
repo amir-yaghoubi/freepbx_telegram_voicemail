@@ -1,0 +1,16 @@
+[server]
+bind = "0.0.0.0:8443"
+token = "CHANGE-ME-shared-secret"
+tls_cert = "/etc/freepbx-tg/cert.pem"
+tls_key = "/etc/freepbx-tg/key.pem"
+
+[telegram]
+bot_token = "CHANGE-ME-123456:ABC"
+# proxy = "socks5://user:pass@host:1080"   # or http://, https://; omit for direct
+
+[telegram.routing]
+default_chat_id = "-1001234567890"
+"ext1001@localhost" = "-1009999999999"
+
+[audio]
+ffmpeg_path = "ffmpeg"
